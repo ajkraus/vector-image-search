@@ -5,9 +5,12 @@ from pathlib import Path
 from sentence_transformers import SentenceTransformer
 from typing import List
 import numpy as np
+from app.config import Settings
 
-if 'HF_Home' not in os.environ:
-    os.environ['HF_HOME'] = str(Path.home() / '.cache' / 'huggingface')
+settings = Settings()
+
+if 'HF_HOME' not in os.environ:
+    os.environ['HF_HOME'] = str(settings.model_cache_dir)
 
 class EmbeddingModel:
     """Class to manage embedding models."""

@@ -2,18 +2,9 @@
 import os
 import sys
 from pathlib import Path
-import requests
-from huggingface_hub import configure_http_backend
 import logging
 
 logger = logging.getLogger(__name__)
-
-def backend_factory() -> requests.Session:
-    session = requests.Session()
-    session.verify = False
-    return session
-
-configure_http_backend(backend_factory)
 
 model_cache_dir = Path(__file__).parent.parent / "data" / "models"
 model_cache_dir.mkdir(parents=True, exist_ok=True)

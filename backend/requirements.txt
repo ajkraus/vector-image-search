@@ -7,9 +7,13 @@ pycryptodome>=3.19.1
 PyMuPDF==1.23.8
 python-dateutil==2.8.2
 opencv-python==4.8.1.78
-torchvision==0.16.1
+torch>=2.4.0
+torchvision>=0.19.0
+sentence-transformers>=2.7.0
+chromadb>=0.5.0
 pydantic==2.5.0
 pydantic-settings==2.1.0
 python-multipart==0.0.22
 aiofiles==23.2.1
 requests>=2.32.4
+numpy<2
