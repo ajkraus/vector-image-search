@@ -1,14 +1,22 @@
 """"Initialize the database from local directory."""
 import sys
+# Use pysqlite3-binary for SQLite >= 3.35.0 support (required by ChromaDB)
+from pysqlite3 import dbapi2 as sqlite3
+sys.modules['sqlite3'] = sqlite3
+
+import os
+# Set offline mode to prevent HTTP requests to HuggingFace Hub
+os.environ['HF_HUB_OFFLINE'] = '1'
+os.environ['TRANSFORMERS_OFFLINE'] = '1'
+
 from pathlib import Path
 from datetime import datetime
 import hashlib
 from PIL import Image
 import argparse
-import os
 import base64
 from io import BytesIO
-import pyPDF2
+import pypdf
 import fitz
 import tempfile
 import numpy as np
@@ -69,7 +77,8 @@ def get_image_metadata(file_path: Path) -> dict:
             "file_name": file_path.name,
             "file_size": stat.st_size,
             "file_hash": generate_file_hash(file_path),
-            "image_dimensions" : {"width": width, "height": height},
+            "image_width": width,
+            "image_height": height,
             "format": img_format,
             "thumbnail": thumbnail,
             "created_at": datetime.fromtimestamp(stat.st_ctime).isoformat(),
@@ -93,7 +102,7 @@ def extract_text_from_pdf(file_path: Path) -> str:
     try:
         all_content = []
         with open(file_path, 'rb') as f:
-            reader = pyPDF2.PdfReader(f)
+            reader = pypdf.PdfReader(f)
             num_pages = len(reader.pages)
 
             for page_num in range(num_pages):
@@ -185,7 +194,8 @@ def get_pdf_metadata(file_path: Path, page_num: int, img_index: int, pdf_image: 
             "file_hash": file_hash,
             "page_number": page_num,
             "image_index": img_index,
-            "image_dimensions" : {"width": width, "height": height},
+            "image_width": width,
+            "image_height": height,
             "format": "PDF",
             "thumbnail": thumbnail,
             "created_at": datetime.fromtimestamp(stat.st_ctime).isoformat(),

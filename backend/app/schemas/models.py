@@ -5,7 +5,7 @@ from typing import Optional, List
 class SearchRequest(BaseModel):
     """Model for search request."""
     query: str
-    limit: int = 10
+    limit: int = 15
     start_date: Optional[str] = None
     end_date: Optional[str] = None
 

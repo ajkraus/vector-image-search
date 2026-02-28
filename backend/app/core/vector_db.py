@@ -1,4 +1,9 @@
 """Vector database management."""
+# Use pysqlite3-binary for SQLite >= 3.35.0 support (required by ChromaDB)
+import sys
+from pysqlite3 import dbapi2 as sqlite3
+sys.modules['sqlite3'] = sqlite3
+
 import chromadb
 from chromadb.config import Settings
 from pathlib import Path
@@ -125,7 +130,7 @@ class VectorDB:
             results = self.collection.query(
                 query_embeddings=[embedding],
                 n_results=limit,
-                include=['embedding', 'documents', 'metadatas', 'distances']
+                include=['embeddings', 'documents', 'metadatas', 'distances']
             )
             
             if not results or not results['ids'] or not results['ids'][0]:
