@@ -1,20 +1,20 @@
+import { Link } from 'react-router-dom'
 import './Header.css'
 
 export default function Header() {
   return (
     <header className="header">
       <div className="header-content">
-        <div className="logo-section">
+        <Link to="/" className="logo-section" style={{ textDecoration: 'none', color: 'inherit' }}>
           <div className="logo-icon">🔍</div>
           <div>
             <h1 className="logo-text">SearchVec</h1>
             <p className="logo-tagline">Visual Search Engine</p>
           </div>
-        </div>
+        </Link>
         <nav className="header-nav">
-          <a href="#" className="nav-link">Docs</a>
-          <a href="#" className="nav-link">API</a>
-          <a href="#" className="nav-link">Settings</a>
+          <Link to="/docs" className="nav-link">Docs</Link>
+          <Link to="/settings" className="nav-link">Settings</Link>
         </nav>
       </div>
     </header>

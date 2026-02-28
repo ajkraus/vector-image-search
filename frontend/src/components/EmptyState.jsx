@@ -5,7 +5,7 @@ export default function EmptyState({ mode }) {
     text: {
       icon: '📝',
       title: 'Start searching with text',
-      description: 'Describe what you\'re looking for and find matching images from the database.'
+      description: ''
     },
     image: {
       icon: '🖼️',

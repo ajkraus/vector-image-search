@@ -8,7 +8,7 @@ import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
 import './SearchPage.css'
 
-function SearchPage() {
+function SearchPage({ resultLimit = 20, applyQueryExpansion = (q) => q }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState([])
   const [loading, setLoading] = useState(false)
@@ -25,9 +25,10 @@ function SearchPage() {
     setError(null)
 
     try {
+      const expandedQuery = applyQueryExpansion(searchQuery)
       const response = await axios.post('/api/search', {
-        query: searchQuery,
-        limit: 20
+        query: expandedQuery,
+        limit: resultLimit
       })
       setSearchResults(response.data.results)
     } catch (err) {
@@ -48,7 +49,7 @@ function SearchPage() {
     try {
       const formData = new FormData()
       formData.append('file', file)
-      formData.append('limit', '20')
+      formData.append('limit', resultLimit.toString())
 
       const response = await axios.post('/api/search/image', formData, {
         headers: {
