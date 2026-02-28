@@ -1,5 +1,11 @@
 import { useState } from 'react'
 import axios from 'axios'
+import SearchModeToggle from '../components/SearchModeToggle'
+import TextSearchBox from '../components/TextSearchBox'
+import ImageUploadZone from '../components/ImageUploadZone'
+import ResultCard from '../components/ResultCard'
+import EmptyState from '../components/EmptyState'
+import ErrorAlert from '../components/ErrorAlert'
 import './SearchPage.css'
 
 function SearchPage() {
@@ -7,7 +13,7 @@ function SearchPage() {
   const [searchResults, setSearchResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [activeTab, setActiveTab] = useState('text')
+  const [activeMode, setActiveMode] = useState('text')
 
   const handleTextSearch = async () => {
     if (!searchQuery.trim()) {
@@ -21,11 +27,11 @@ function SearchPage() {
     try {
       const response = await axios.post('/api/search', {
         query: searchQuery,
-        limit: 15
+        limit: 20
       })
       setSearchResults(response.data.results)
     } catch (err) {
-      setError(err.response?.data?.detail || 'Error performing search')
+      setError(err.response?.data?.detail || 'Error performing search. Please try again.')
       setSearchResults([])
     } finally {
       setLoading(false)
@@ -42,7 +48,7 @@ function SearchPage() {
     try {
       const formData = new FormData()
       formData.append('file', file)
-      formData.append('limit', '15')
+      formData.append('limit', '20')
 
       const response = await axios.post('/api/search/image', formData, {
         headers: {
@@ -51,91 +57,84 @@ function SearchPage() {
       })
       setSearchResults(response.data.results)
     } catch (err) {
-      setError(err.response?.data?.detail || 'Error performing image search')
+      setError(err.response?.data?.detail || 'Error uploading image. Please try again.')
       setSearchResults([])
     } finally {
       setLoading(false)
     }
   }
 
+  const handleModeChange = (mode) => {
+    setActiveMode(mode)
+    setSearchQuery('')
+    setSearchResults([])
+    setError(null)
+  }
+
   return (
     <div className="search-page">
-      <div className="search-container">
-        <h1>Vector Image Search</h1>
-        <p className="subtitle">Search images using text or images</p>
+      <div className="page-container">
+        {/* Header Section */}
+        <section className="search-header">
+          <h1 className="page-title">Search Images</h1>
+          <p className="page-subtitle">Find images using text descriptions or reference images</p>
+        </section>
 
-        <div className="tabs">
-          <button
-            className={`tab ${activeTab === 'text' ? 'active' : ''}`}
-            onClick={() => setActiveTab('text')}
-          >
-            Text Search
-          </button>
-          <button
-            className={`tab ${activeTab === 'image' ? 'active' : ''}`}
-            onClick={() => setActiveTab('image')}
-          >
-            Image Search
-          </button>
-        </div>
+        {/* Search Section */}
+        <section className="search-section">
+          <div className="search-box">
+            <SearchModeToggle activeTab={activeMode} onTabChange={handleModeChange} />
 
-        <div className="search-input-area">
-          {activeTab === 'text' ? (
-            <>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleTextSearch()}
-                placeholder="Enter your search query... (e.g., 'mountain landscape')"
-                className="search-input"
-              />
-              <button onClick={handleTextSearch} className="search-button" disabled={loading}>
-                {loading ? 'Searching...' : 'Search'}
-              </button>
-            </>
-          ) : (
-            <label className="image-upload">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageSearch}
-                disabled={loading}
-              />
-              <span className="upload-text">
-                {loading ? 'Uploading...' : 'Click to upload an image'}
-              </span>
-            </label>
-          )}
-        </div>
-
-        {error && <div className="error-message">{error}</div>}
-
-        <div className="results-grid">
-          {searchResults.map((result, index) => (
-            <div key={index} className="result-card">
-              {result.thumbnail && (
-                <img
-                  src={result.thumbnail.startsWith('data:') ? result.thumbnail : `data:image/jpeg;base64,${result.thumbnail}`}
-                  alt={result.file_name}
-                  className="result-image"
+            <div className="search-input-container">
+              {activeMode === 'text' ? (
+                <TextSearchBox
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  onSearch={handleTextSearch}
+                  isLoading={loading}
+                />
+              ) : (
+                <ImageUploadZone
+                  onUpload={handleImageSearch}
+                  isLoading={loading}
                 />
               )}
-              <div className="result-info">
-                <p className="result-filename">{result.file_name}</p>
-                <p className="result-similarity">
-                  Similarity: {(result.similary_score * 100).toFixed(1)}%
-                </p>
-              </div>
             </div>
-          ))}
-        </div>
-
-        {!loading && searchResults.length === 0 && !error && (
-          <div className="empty-state">
-            <p>Start searching to see results</p>
           </div>
+        </section>
+
+        {/* Error State */}
+        {error && (
+          <ErrorAlert
+            message={error}
+            onDismiss={() => setError(null)}
+          />
         )}
+
+        {/* Results Section */}
+        <section className="results-section">
+          {loading ? (
+            <div className="results-grid">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <ResultCard key={i} isLoading={true} />
+              ))}
+            </div>
+          ) : searchResults.length > 0 ? (
+            <>
+              <div className="results-header">
+                <h2 className="results-title">Results</h2>
+                <p className="results-count">{searchResults.length} images found</p>
+              </div>
+              <div className="results-grid">
+                {searchResults.map((result, index) => (
+                  <ResultCard key={index} result={result} isLoading={false} />
+                ))}
+              </div>
+            </>
+          ) : (
+            !loading && !error && <EmptyState mode={activeMode} />
+          )}
+        </section>
       </div>
     </div>
   )

@@ -1,0 +1,51 @@
+.mode-toggle {
+  display: inline-flex;
+  background: #F3F4F6;
+  border-radius: 8px;
+  padding: 4px;
+  gap: 0;
+}
+
+.mode-button {
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: #6B7280;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.mode-button:hover {
+  color: #374151;
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.mode-button.active {
+  background: white;
+  color: #1F2937;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.mode-icon {
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mode-label {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .mode-label {
+    display: inline;
+  }
+}
