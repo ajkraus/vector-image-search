@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import axios from 'axios'
+import client from '../api/client'
 import SearchModeToggle from '../components/SearchModeToggle'
 import TextSearchBox from '../components/TextSearchBox'
 import ImageUploadZone from '../components/ImageUploadZone'
@@ -26,7 +26,7 @@ function SearchPage({ resultLimit = 20, applyQueryExpansion = (q) => q }) {
 
     try {
       const expandedQuery = applyQueryExpansion(searchQuery)
-      const response = await axios.post('/api/search', {
+      const response = await client.post('/api/search', {
         query: expandedQuery,
         limit: resultLimit
       })
@@ -51,7 +51,7 @@ function SearchPage({ resultLimit = 20, applyQueryExpansion = (q) => q }) {
       formData.append('file', file)
       formData.append('limit', resultLimit.toString())
 
-      const response = await axios.post('/api/search/image', formData, {
+      const response = await client.post('/api/search/image', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }

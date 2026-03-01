@@ -1,9 +1,4 @@
 """Vector database management."""
-# Use pysqlite3-binary for SQLite >= 3.35.0 support (required by ChromaDB)
-import sys
-from pysqlite3 import dbapi2 as sqlite3
-sys.modules['sqlite3'] = sqlite3
-
 import chromadb
 from chromadb.config import Settings
 from pathlib import Path

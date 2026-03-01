@@ -1,8 +1,5 @@
 """"Initialize the database from local directory."""
 import sys
-# Use pysqlite3-binary for SQLite >= 3.35.0 support (required by ChromaDB)
-from pysqlite3 import dbapi2 as sqlite3
-sys.modules['sqlite3'] = sqlite3
 
 import os
 # Set offline mode to prevent HTTP requests to HuggingFace Hub
