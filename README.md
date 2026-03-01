@@ -11,6 +11,9 @@ A full-stack AI-powered image search application built with React, FastAPI, and 
 - **Modern UI** - Professional, responsive design with smooth interactions
 - **Production-Ready** - Fully containerized with Docker
 
+# Preview
+![Animation example](./animation-vs.gif)
+
 ## Quick Start
 
 ### Option 1: Docker
